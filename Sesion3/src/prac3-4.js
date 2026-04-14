@@ -1,0 +1,99 @@
+import * as THREE from 'three';
+import WEBGL from 'three/examples/jsm/capabilities/WebGL.js';
+import { FirstPersonControls } from 'three/examples/jsm/controls/FirstPersonControls.js';
+
+if (WEBGL.isWebGL2Available()) {
+
+    const scene = new THREE.Scene();
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    document.body.appendChild(renderer.domElement);
+
+    const camera = new THREE.PerspectiveCamera(
+        45,
+        window.innerWidth / window.innerHeight,
+        1,
+        4000
+    );
+    camera.position.set(0, 50, 200);
+
+    const helper = new THREE.GridHelper(800, 40, 0x444444, 0x444444);
+    helper.position.y = 0.1;
+    scene.add(helper);
+
+    const light = new THREE.DirectionalLight(0xffffff, 1);
+    light.position.set(0, 0.5, 100);
+    scene.add(light);
+
+    const hemiLight = new THREE.HemisphereLight(0xffffff, 0xf0f0f0, 0.6);
+    hemiLight.position.set(0, 500, 0);
+    scene.add(hemiLight);
+
+    const textureLoader = new THREE.TextureLoader();
+
+ 
+    const texturaBase = textureLoader.load("../Texture/textura1.jpg");
+    const texturaEspecial = textureLoader.load("../Texture/textura3.jpg");
+    const texturaBump = textureLoader.load("../Texture/textura4.jpg");
+    
+    // Material for a face
+    const specialFaceMaterial = new THREE.MeshPhongMaterial({
+        map: texturaEspecial,
+        bumpMap: texturaBump,
+        bumpScale: 1
+    });
+    // Material for the rest of the faces
+    const regularFaceMaterial = new THREE.MeshPhongMaterial({
+        map: texturaBase
+    });
+    // A box has 6 faces
+    const materials = [
+        specialFaceMaterial,
+        regularFaceMaterial,
+        regularFaceMaterial,
+        regularFaceMaterial,
+        regularFaceMaterial,
+        regularFaceMaterial
+    ];
+
+    const geometry = new THREE.BoxGeometry(50, 50, 50);
+
+    const cube1 = new THREE.Mesh(geometry, materials);
+    cube1.position.set(-150, 25, 0);
+    scene.add(cube1);
+
+  
+    const cube2 = new THREE.Mesh(geometry, materials);
+    cube2.position.set(150, 25, 0);
+    cube2.rotation.y = Math.PI; 
+    scene.add(cube2);
+
+    const controls = new FirstPersonControls(camera, renderer.domElement);
+    controls.movementSpeed = 70;
+    controls.lookSpeed = 0.05;
+    controls.noFly = false;
+    controls.lookVertical = false;
+
+    const clock = new THREE.Clock();
+
+    window.addEventListener('resize', () => {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    function animate() {
+        requestAnimationFrame(animate);
+
+        const delta = clock.getDelta();
+        controls.update(delta);
+
+        renderer.render(scene, camera);
+    }
+
+    animate();
+
+} else {
+    document.body.appendChild(WEBGL.getWebGL2ErrorMessage());
+}
