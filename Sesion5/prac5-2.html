@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Practica 5 - Textura dash.js</title>
+
+<style>
+    body {
+        margin: 0;
+        overflow: hidden;
+    }
+
+    #overlay {
+        position: absolute;
+        top: 20px;
+        left: 20px;
+        z-index: 10;
+    }
+</style>
+
+</head>
+
+<body>
+
+<div id="overlay">
+    <button id="startButton">Start</button>
+    <p>Click para iniciar video</p>
+</div>
+
+
+<video id="video" style="position:absolute; opacity:0;" loop playsinline></video>
+
+<script src="dash.all.min.js"></script>
+
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+
+<script src="src/prac5-2.js"></script>
+
+</body>
+</html>
