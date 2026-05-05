@@ -1,0 +1,87 @@
+import * as THREE from 'three';
+import adapter from 'webrtc-adapter';
+
+let video, imageContext, texture, wall;
+
+function init() {
+
+    const scene = new THREE.Scene();
+
+    const camera = new THREE.PerspectiveCamera(
+        45,
+        window.innerWidth / window.innerHeight,
+        1,
+        2000
+    );
+    camera.position.z = 500;
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    document.body.appendChild(renderer.domElement);
+
+    video = document.getElementById('video');
+
+    const image = document.createElement('canvas');
+    image.width = 480;
+    image.height = 204;
+    imageContext = image.getContext('2d');
+    imageContext.fillStyle = '#000000';
+    imageContext.fillRect(0, 0, image.width - 1, image.height - 1);
+
+    texture = new THREE.Texture(image);
+
+    const material = new THREE.MeshBasicMaterial({
+        map: texture
+    });
+
+    wall = new THREE.Mesh(
+        new THREE.PlaneGeometry(image.width, image.height, 4, 4),
+        material
+    );
+
+    scene.add(wall);
+
+    window.addEventListener('resize', () => {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    function animate() {
+        requestAnimationFrame(animate);
+
+        if (video.readyState === video.HAVE_ENOUGH_DATA) {
+            imageContext.drawImage(video, 0, 0);
+            texture.needsUpdate = true;
+        }
+
+        wall.rotation.y += 0.01;
+
+        renderer.render(scene, camera);
+    }
+
+    animate();
+}
+
+const startButton = document.getElementById('startButton');
+
+startButton.addEventListener('click', () => {
+
+    const overlay = document.getElementById('overlay');
+    if (overlay) overlay.remove();
+
+    video = document.getElementById('video');
+
+    navigator.mediaDevices.getUserMedia({ video: true, audio: false })
+        .then(stream => {
+
+            video.srcObject = stream;
+
+            init();
+
+        })
+        .catch(error => {
+            console.error('Error accessing media devices.', error);
+        });
+
+});
